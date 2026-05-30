@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Kart Racer — visual harness</title>
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div id="game">
+    <canvas id="scene"></canvas>
+    <div id="hud" class="hidden">
+      <div id="hud-top-left">
+        <div id="lap-box"><span class="hud-label">LAP</span> <span id="lap-cur">1</span><span class="hud-sub">/<span id="lap-total">3</span></span></div>
+        <div id="pos-box"><span id="pos-num">1</span><span id="pos-ord">st</span><span class="hud-sub" id="pos-total">/8</span></div>
+      </div>
+      <div id="hud-top-right">
+        <div id="race-time">0:00.00</div>
+        <div id="lap-time" class="hud-dim">Lap 0:00.00</div>
+        <div id="best-lap" class="hud-dim">Best --:--.--</div>
+      </div>
+      <canvas id="minimap" width="220" height="220"></canvas>
+      <div id="item-slot"><div id="item-icon"></div></div>
+      <div id="speedo">
+        <canvas id="speedo-dial" width="180" height="180"></canvas>
+        <div id="speed-readout"><span id="speed-val">0</span><span id="speed-unit">km/h</span></div>
+        <div id="gear-readout"><span id="gear-val">N</span></div>
+      </div>
+      <div id="center-msg"></div>
+      <div id="boost-flash"></div>
+      <div id="standings"></div>
+    </div>
+    <div id="title-screen">
+      <div class="title-wrap">
+        <h1 class="game-title"><span>TURBO</span><br/><em>KART RACER</em></h1>
+        <div class="select-grid">
+          <div class="select-col"><h3>DRIVER</h3><div id="char-picker" class="picker"></div></div>
+          <div class="select-col"><h3>TRACK</h3><div id="track-picker" class="picker"></div></div>
+          <div class="select-col"><h3>CLASS</h3><div id="class-picker" class="picker"></div></div>
+        </div>
+        <button id="start-btn">START ENGINE</button>
+      </div>
+      <div id="loading-note">loading&hellip;</div>
+    </div>
+    <div id="results-screen" class="hidden">
+      <h2 id="results-headline">FINISH!</h2><div id="results-table"></div>
+      <div class="results-stats"><div>Total <b id="res-total">--</b></div><div>Best <b id="res-best">--</b></div></div>
+      <div class="results-buttons"><button id="next-btn">NEXT</button><button id="again-btn">RACE AGAIN</button><button id="menu-btn">MENU</button></div>
+    </div>
+    <div id="pause-screen" class="hidden"><div class="pause-card"><h2>PAUSED</h2><button id="resume-btn">RESUME</button><button id="quit-btn">QUIT</button></div></div>
+    <div id="level-transition" class="hidden">
+      <div class="lt-panel lt-top"></div><div class="lt-panel lt-bot"></div><div class="lt-streaks"></div>
+      <div class="lt-center"><div class="lt-kicker">LEVEL <span id="lt-num">1</span></div>
+      <div class="lt-name" id="lt-name">Sunset Circuit</div><div class="lt-sub">GET READY</div></div>
+    </div>
+  </div>
+
+  <script src="../vendor/three.min.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/music.js"></script>
+  <script src="../js/particles.js"></script>
+  <script src="../js/track.js"></script>
+  <script src="../js/input.js"></script>
+  <script src="../js/items.js"></script>
+  <script src="../js/kart.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/hud.js"></script>
+  <script src="../js/game.js"></script>
+
+  <script>
+  // Auto-start a race and synthesize player input so a headless virtual-time
+  // screenshot lands on a live 3D frame mid-race. Test-only; not in production.
+  (function () {
+    function boot() {
+      var G = window.GAME;
+      if (!G || !G.hud) { setTimeout(boot, 30); return; }
+      // disable audio (no autoplay in headless), pick a track/class
+      G.audio.resume = function () {}; G.audio.startEngine = function () {};
+      G.sel.track = 0; G.sel.cls = 2;
+      G.startRace();
+      // synthetic controls: follow racing line, drift the bends
+      var U = window.Utils;
+      G.input.getControls = function () {
+        var k = G.player, tr = G.track;
+        if (!k || !tr) return { steer: 0, throttle: 1, brake: 0, drift: false, useItem: false };
+        var prog = tr.getProgress(k.position.x, k.position.z, k.hint);
+        var N = tr.N, ahead = Math.round((16 / tr.length) * N);
+        var t = tr.samples[(prog.index + ahead) % N];
+        var desired = Math.atan2(t.x - k.position.x, t.z - k.position.z);
+        var err = U.angleDelta(k.heading, desired);
+        var steer = Math.max(-1, Math.min(1, err * 2.6));
+        return { steer: steer, throttle: 1, brake: 0,
+                 drift: Math.abs(err) > 0.3 && Math.abs(k.fs) > 11, useItem: false };
+      };
+      // force countdown to elapse fast under virtual time
+      var realLoop = G._loop.bind(G);
+      window.__kartReady = true;
+    }
+    if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 0);
+    else window.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  })();
+  </script>
+</body>
+</html>
