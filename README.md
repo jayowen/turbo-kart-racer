@@ -1,5 +1,7 @@
 # Turbo Kart Racer
 
+By Jay Owen. Part of [Owen Arcade](https://owenarcade.com).
+
 A 3D kart racer built with Three.js (r128, vendored locally so it runs offline).
 Drift-sim physics, mini-turbo boosts, item combat, 8-kart races with AI, three
 tracks, and full race flow (title → countdown → race → results).
@@ -40,8 +42,8 @@ Gamepad is supported (RT throttle, LT brake, A/B, RB drift, X item).
 - **Mini-turbo** — hold a drift to charge blue → orange → purple sparks; release
   for a boost scaled to charge level. Rocket-start boost if you hit the gas right
   as the light hits GO.
-- **Items** — mushroom (boost), banana (hazard), green shell (bounces off rails),
-  red shell (homing), star (invincible + faster). Item odds are
+- **Items** — mushroom (boost), banana (hazard), green shot (bounces off rails),
+  red shot (homing), star (invincible + faster). Item odds are
   position-weighted (rubber-band): trailing racers pull better items.
 - **AI** — racing-line lookahead steering, brakes & drifts through corners,
   dodges hazards, uses items tactically, with mild rubber-banding.
@@ -82,7 +84,7 @@ Headless, no browser needed (mocks WebGL/canvas/DOM, runs the real game logic):
 
 ```bash
 node test/smoke.js     # end-to-end: drives a full 3-lap race, asserts clean finish
-node test/regress.js   # 22 assertions locking in the physics/item/audio/input fixes
+node test/regress.js   # 43 checks locking in the physics/item/audio/input fixes
 ```
 
 `test/harness.js` is the shared sandbox. `test/visual.html` auto-starts a
@@ -94,3 +96,13 @@ Kart/character stats live in `CHARACTERS` and `CLASSES` at the top of
 `js/game.js`. Physics constants are in the `Kart` constructor (`js/kart.js`).
 Track layouts are the `DEFS` array in `js/track.js` (control points are
 `[x, z, elevation]`).
+
+## What you can do
+
+You can play it, change it and share your version for free. Schools and charities can use it too.
+
+- **Give credit.** Every copy you share must include LICENSE.md with its "Required Notice" line. Please also put "Based on Turbo Kart Racer by Jay Owen, owenarcade.com" on your title screen.
+- **No commercial use.** You can't sell the game or your version of it, and you can't run it to make money.
+- **Use your own name.** The license covers the game's files. The Turbo Kart Racer name and the Owen Arcade name and logo are not included, so give your version a new title.
+
+The full terms are in [LICENSE.md](LICENSE.md) (PolyForm Noncommercial 1.0.0). Outside work is listed in [THIRD-PARTY.md](THIRD-PARTY.md). To ask about commercial use, contact Jay through [owenarcade.com](https://owenarcade.com).

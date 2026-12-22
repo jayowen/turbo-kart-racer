@@ -8,8 +8,8 @@
   const ITEMS = {
     boost:  { icon: '🍄', label: 'Boost',      color: 0xff5566 },
     banana: { icon: '🍌', label: 'Banana',     color: 0xffd83a },
-    green:  { icon: '🟢', label: 'Green Shell', color: 0x33dd55 },
-    red:    { icon: '🔴', label: 'Red Shell',   color: 0xff3322 },
+    green:  { icon: '🟢', label: 'Green Shot', color: 0x33dd55 },
+    red:    { icon: '🔴', label: 'Red Shot',   color: 0xff3322 },
     star:   { icon: '⭐', label: 'Star',        color: 0xffe04a },
   };
 
@@ -179,7 +179,7 @@
         const surf = this.track.surfaceAt(p.x, p.z, p.hint);
         p.hint = surf.index;
         p.y = surf.y + 0.6;
-        // bounce green shells off rails
+        // bounce green shots off rails
         if (surf.hitWall) {
           if (p.type === 'green') {
             const nx = surf.lx, nz = surf.lz;
@@ -193,7 +193,7 @@
             p.bounces = (p.bounces || 0) + 1;
             if (p.bounces > 6) remove = true;
           } else {
-            remove = true; // red shell dies on wall
+            remove = true; // red shot dies on wall
           }
         }
         p.mesh.rotation.x += dt * 14;

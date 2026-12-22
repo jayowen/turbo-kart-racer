@@ -111,7 +111,7 @@
   AIController.prototype._avoidVector = function (k) {
     let ax = 0, az = 0;
     const fx = Math.sin(k.heading), fz = Math.cos(k.heading);
-    // bananas / shells ahead
+    // bananas / shots ahead
     const projs = this.game.items ? this.game.items.projectiles : [];
     for (const p of projs) {
       const dx = p.x - k.position.x, dz = p.z - k.position.z;
